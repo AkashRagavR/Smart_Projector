@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 const Projector = () => {
   const [projectors, setProjectors] = useState([]);
@@ -13,12 +14,14 @@ const Projector = () => {
     buttons: '',
   });
 
+  const navigate = useNavigate();
   const API_URL = 'http://localhost:5000/api/projectors';
 
   useEffect(() => {
-    axios.get(API_URL)
-      .then(res => setProjectors(res.data))
-      .catch(err => console.log('Error fetching projectors:', err));
+    axios
+      .get(API_URL)
+      .then((res) => setProjectors(res.data))
+      .catch((err) => console.log('Error fetching projectors:', err));
   }, []);
 
   const handleChange = (e) => {
@@ -27,19 +30,32 @@ const Projector = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    axios.post(API_URL, formData)
-      .then(res => {
+    axios
+      .post(API_URL, formData)
+      .then((res) => {
         setProjectors([...projectors, res.data]);
-        setFormData({ projectorId: '', name: '', protocol: '', bits: '', frequency: '', buttons: '' });
+        setFormData({
+          projectorId: '',
+          name: '',
+          protocol: '',
+          bits: '',
+          frequency: '',
+          buttons: '',
+        });
         setShowForm(false);
       })
-      .catch(err => console.log('Error adding projector:', err));
+      .catch((err) => console.log('Error adding projector:', err));
   };
 
   const handleDelete = (id) => {
-    axios.delete(`${API_URL}/${id}`)
-      .then(() => setProjectors(projectors.filter(p => p.id !== id)))
-      .catch(err => console.log('Error deleting projector:', err));
+    axios
+      .delete(`${API_URL}/${id}`)
+      .then(() => setProjectors(projectors.filter((p) => p.id !== id)))
+      .catch((err) => console.log('Error deleting projector:', err));
+  };
+
+  const handleViewButtons = (projectorId) => {
+    navigate(`/buttons/${projectorId}`); // 👈 navigate to Button.jsx
   };
 
   return (
@@ -58,7 +74,7 @@ const Projector = () => {
           <div className="bg-white p-6 rounded shadow-lg w-96 text-black">
             <h3 className="text-2xl font-bold mb-4">Add New Projector</h3>
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              {['projectorId', 'name', 'protocol', 'bits', 'frequency', 'buttons'].map(field => (
+              {['projectorId', 'name', 'protocol', 'bits', 'frequency', 'buttons'].map((field) => (
                 <input
                   key={field}
                   type="text"
@@ -95,8 +111,10 @@ const Projector = () => {
         <table className="min-w-full border border-black text-black">
           <thead className="bg-blue-600 text-white">
             <tr>
-              {['S.No','Projector ID','Name','Protocol','Bits','Frequency','Buttons','Actions'].map(h => (
-                <th key={h} className="px-4 py-2 border border-black">{h}</th>
+              {['S.No', 'Projector ID', 'Name', 'Protocol', 'Bits', 'Frequency', 'Buttons', 'Actions'].map((h) => (
+                <th key={h} className="px-4 py-2 border border-black">
+                  {h}
+                </th>
               ))}
             </tr>
           </thead>
@@ -110,7 +128,18 @@ const Projector = () => {
                   <td className="px-4 py-2 border border-black">{p.protocol}</td>
                   <td className="px-4 py-2 border border-black">{p.bits}</td>
                   <td className="px-4 py-2 border border-black">{p.frequency}</td>
-                  <td className="px-4 py-2 border border-black">{p.buttons}</td>
+
+                  {/* 👇 View Buttons is now in the Buttons column */}
+                  <td className="px-4 py-2 border border-black">
+                    <button
+                      onClick={() => handleViewButtons(p.projectorId)}
+                      className="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700"
+                    >
+                      View Buttons
+                    </button>
+                  </td>
+
+                  {/* 👇 Only Delete button remains under Actions */}
                   <td className="px-4 py-2 border border-black">
                     <button
                       onClick={() => handleDelete(p.id)}
