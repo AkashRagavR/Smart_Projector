@@ -5,7 +5,7 @@ const User = () => {
   const [users, setUsers] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
-    staffId: '',
+    staff_id: '',
     name: '',
     role: '',
     designation: '',
@@ -27,7 +27,7 @@ const User = () => {
     axios.post('http://localhost:5000/api/users', formData)
       .then(res => {
         setUsers([...users, res.data]);
-        setFormData({ staffId: '', name: '', role: '', designation: '', mail: '' });
+        setFormData({ staff_id: '', name: '', role: '', designation: '', mail: '' });
         setShowForm(false);
       })
       .catch(err => console.log('Error adding user:', err));
@@ -41,7 +41,6 @@ const User = () => {
 
   return (
     <div className="p-8 text-black">
-
       <div className="mb-6">
         <button
           onClick={() => setShowForm(true)}
@@ -56,14 +55,14 @@ const User = () => {
           <div className="bg-white p-6 rounded shadow-lg w-96 text-black">
             <h3 className="text-2xl font-bold mb-4">Add New User</h3>
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              {['staffId', 'name', 'role', 'designation', 'mail'].map(field => (
+              {['staff_id', 'name', 'role', 'designation', 'mail'].map(field => (
                 <input
                   key={field}
                   type={field === 'mail' ? 'email' : 'text'}
                   name={field}
                   value={formData[field]}
                   onChange={handleChange}
-                  placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
+                  placeholder={field.replace('_', ' ').toUpperCase()}
                   required
                   className="border border-black px-3 py-1 rounded text-black"
                 />
@@ -107,7 +106,7 @@ const User = () => {
               users.map((u, i) => (
                 <tr key={u.id} className="text-center hover:bg-gray-100">
                   <td className="px-4 py-2 border border-black">{i + 1}</td>
-                  <td className="px-4 py-2 border border-black">{u.staffId}</td>
+                  <td className="px-4 py-2 border border-black">{u.staff_id}</td>
                   <td className="px-4 py-2 border border-black">{u.name}</td>
                   <td className="px-4 py-2 border border-black">{u.role}</td>
                   <td className="px-4 py-2 border border-black">{u.designation}</td>

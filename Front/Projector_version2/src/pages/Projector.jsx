@@ -6,12 +6,10 @@ const Projector = () => {
   const [projectors, setProjectors] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
-    projectorId: '',
     name: '',
     protocol: '',
     bits: '',
     frequency: '',
-    buttons: '',
   });
 
   const navigate = useNavigate();
@@ -35,12 +33,10 @@ const Projector = () => {
       .then((res) => {
         setProjectors([...projectors, res.data]);
         setFormData({
-          projectorId: '',
           name: '',
           protocol: '',
           bits: '',
           frequency: '',
-          buttons: '',
         });
         setShowForm(false);
       })
@@ -54,8 +50,8 @@ const Projector = () => {
       .catch((err) => console.log('Error deleting projector:', err));
   };
 
-  const handleViewButtons = (projectorId) => {
-    navigate(`/buttons/${projectorId}`); // 👈 navigate to Button.jsx
+  const handleViewButtons = (id) => {
+    navigate(`/buttons/${id}`);
   };
 
   return (
@@ -74,7 +70,7 @@ const Projector = () => {
           <div className="bg-white p-6 rounded shadow-lg w-96 text-black">
             <h3 className="text-2xl font-bold mb-4">Add New Projector</h3>
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              {['projectorId', 'name', 'protocol', 'bits', 'frequency', 'buttons'].map((field) => (
+              {['name', 'protocol', 'bits', 'frequency'].map((field) => (
                 <input
                   key={field}
                   type="text"
@@ -111,7 +107,7 @@ const Projector = () => {
         <table className="min-w-full border border-black text-black">
           <thead className="bg-blue-600 text-white">
             <tr>
-              {['S.No', 'Projector ID', 'Name', 'Protocol', 'Bits', 'Frequency', 'Buttons', 'Actions'].map((h) => (
+              {['S.No', 'Name', 'Protocol', 'Bits', 'Frequency', 'Actions'].map((h) => (
                 <th key={h} className="px-4 py-2 border border-black">
                   {h}
                 </th>
@@ -123,24 +119,18 @@ const Projector = () => {
               projectors.map((p, i) => (
                 <tr key={p.id} className="text-center hover:bg-gray-100">
                   <td className="px-4 py-2 border border-black">{i + 1}</td>
-                  <td className="px-4 py-2 border border-black">{p.projectorId}</td>
                   <td className="px-4 py-2 border border-black">{p.name}</td>
                   <td className="px-4 py-2 border border-black">{p.protocol}</td>
                   <td className="px-4 py-2 border border-black">{p.bits}</td>
                   <td className="px-4 py-2 border border-black">{p.frequency}</td>
 
-                  {/* 👇 View Buttons is now in the Buttons column */}
-                  <td className="px-4 py-2 border border-black">
+                  <td className="px-4 py-2 border border-black flex justify-center gap-2">
                     <button
-                      onClick={() => handleViewButtons(p.projectorId)}
+                      onClick={() => handleViewButtons(p.id)}
                       className="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700"
                     >
                       View Buttons
                     </button>
-                  </td>
-
-                  {/* 👇 Only Delete button remains under Actions */}
-                  <td className="px-4 py-2 border border-black">
                     <button
                       onClick={() => handleDelete(p.id)}
                       className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
@@ -152,7 +142,7 @@ const Projector = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="8" className="text-center px-4 py-2 border border-black">
+                <td colSpan="6" className="text-center px-4 py-2 border border-black">
                   No projectors found.
                 </td>
               </tr>

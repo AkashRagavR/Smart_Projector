@@ -5,9 +5,8 @@ const Classroom = () => {
   const [classrooms, setClassrooms] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
-    classroom: '',
     name: '',
-    projectorId: '',
+    projector_id: '',
   });
 
   const API_URL = 'http://localhost:5000/api/classrooms';
@@ -22,15 +21,16 @@ const Classroom = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    axios.post(API_URL, formData)
-      .then(res => {
-        setClassrooms([...classrooms, res.data]);
-        setFormData({ classroom: '', name: '', projectorId: '' });
-        setShowForm(false);
-      })
-      .catch(err => console.log('Error adding classroom:', err));
+    try {
+      const res = await axios.post(API_URL, formData);
+      setClassrooms([...classrooms, res.data]);
+      setFormData({ name: '', projector_id: '' });
+      setShowForm(false);
+    } catch (err) {
+      console.log('Error adding classroom:', err);
+    }
   };
 
   const handleDelete = (id) => {
@@ -55,18 +55,23 @@ const Classroom = () => {
           <div className="bg-white p-6 rounded shadow-lg w-96 text-black">
             <h3 className="text-2xl font-bold mb-4">Add New Classroom</h3>
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              {['classroom', 'name', 'projectorId'].map(field => (
-                <input
-                  key={field}
-                  type="text"
-                  name={field}
-                  value={formData[field]}
-                  onChange={handleChange}
-                  placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
-                  required
-                  className="border border-black px-3 py-1 rounded text-black"
-                />
-              ))}
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Classroom Name"
+                required
+                className="border border-black px-3 py-1 rounded text-black"
+              />
+              <input
+                type="text"
+                name="projector_id"
+                value={formData.projector_id}
+                onChange={handleChange}
+                placeholder="Projector ID (optional)"
+                className="border border-black px-3 py-1 rounded text-black"
+              />
 
               <div className="flex justify-end gap-3 mt-4">
                 <button
@@ -92,7 +97,7 @@ const Classroom = () => {
         <table className="min-w-full border border-black text-black">
           <thead className="bg-blue-600 text-white">
             <tr>
-              {['S.No','Classroom','Name','Projector ID','Action'].map(h => (
+              {['S.No', 'Classroom Name', 'Projector ID', 'Action'].map(h => (
                 <th key={h} className="px-4 py-2 border border-black">{h}</th>
               ))}
             </tr>
@@ -100,24 +105,27 @@ const Classroom = () => {
           <tbody>
             {classrooms.length ? (
               classrooms.map((c, i) => (
-                <tr key={c.id} className="text-center hover:bg-gray-100">
+                <tr key={c.id || i} className="text-center hover:bg-gray-100">
                   <td className="px-4 py-2 border border-black">{i + 1}</td>
-                  <td className="px-4 py-2 border border-black">{c.classroom}</td>
                   <td className="px-4 py-2 border border-black">{c.name}</td>
-                  <td className="px-4 py-2 border border-black">{c.projectorId}</td>
+                  <td className="px-4 py-2 border border-black">{c.projector_id || '-'}</td>
                   <td className="px-4 py-2 border border-black">
-                    <button
-                      onClick={() => handleDelete(c.id)}
-                      className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
-                    >
-                      Delete
-                    </button>
+                    {c.id ? (
+                      <button
+                        onClick={() => handleDelete(c.id)}
+                        className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+                      >
+                        Delete
+                      </button>
+                    ) : (
+                      '-'
+                    )}
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="5" className="text-center px-4 py-2 border border-black">
+                <td colSpan="4" className="text-center px-4 py-2 border border-black">
                   No classrooms found.
                 </td>
               </tr>
